@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'pianificatore-android/**'
+      - '.github/workflows/pianificatore-apk.yml'
 
 jobs:
   build:
