@@ -1,0 +1,7 @@
+pianificatore-android/.gradle/
+pianificatore-android/build/
+pianificatore-android/app/build/
+pianificatore-android/local.properties
+pianificatore-android/keystore.properties
+*.jks
+*.keystore

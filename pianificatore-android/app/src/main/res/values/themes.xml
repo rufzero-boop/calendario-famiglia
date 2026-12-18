@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Pianificatore" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="page">#FFFFFFFF</color>
+    <color name="accent">#FF1D5FA5</color>
+    <color name="ic_bg">#FF1D5FA5</color>
+</resources>

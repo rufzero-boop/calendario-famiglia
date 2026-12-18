@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Firma: le credenziali si leggono da keystore.properties (non incluso nel repository)
+// oppure dalle variabili d'ambiente usate dalla GitHub Action.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksPath = ksProps.getProperty('storeFile') ?: System.getenv('PR_KEYSTORE_FILE')
+def hasKs = ksPath != null && file(ksPath).exists()
+
+android {
+    namespace 'it.pianificatore.risorse'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'it.pianificatore.risorse'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasKs) {
+                storeFile file(ksPath)
+                storePassword ksProps.getProperty('storePassword') ?: System.getenv('PR_KEYSTORE_PASSWORD')
+                keyAlias ksProps.getProperty('keyAlias') ?: System.getenv('PR_KEY_ALIAS')
+                keyPassword ksProps.getProperty('keyPassword') ?: System.getenv('PR_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKs ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress 'woff2'
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}

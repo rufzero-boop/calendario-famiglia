@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Pianificatore risorse</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="bar1">
+      <span class="mark" aria-hidden="true"></span>
+      <div class="ttl"><div class="t" id="viewTitle">Lavagna</div><div class="s" id="viewSub">Segnalamento</div></div>
+      <button class="ibtn sync" id="btnSync" aria-label="Backup"><span class="dot"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-9.98A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z"/></svg></button>
+      <button class="ibtn" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+    </div>
+    <div class="bar2" id="weekBar">
+      <button class="ibtn navb" id="wkPrev" aria-label="Settimana precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="wkpick" id="wkPick"><span class="wn" id="wkNum">Sett. –</span><span class="wr" id="wkRange"></span><svg viewBox="0 0 24 24" class="caret"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="ibtn navb" id="wkNext" aria-label="Settimana successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <div id="conflictBar" class="banner warn" hidden>
+    <span>⚠ Il file di backup è stato modificato altrove (es. dal PC). Il backup automatico è in pausa.</span>
+    <div class="bbtns"><button class="btn small" id="cbReload">Carica il file</button><button class="btn small" id="cbOver">Sovrascrivi</button></div>
+  </div>
+
+  <main id="main">
+    <!-- LAVAGNA -->
+    <section class="view" id="view-lavagna">
+      <div class="seg" id="lavSeg">
+        <button data-m="grid" class="on">Griglia</button><button data-m="day">Per giorno</button><button data-m="sum">Riepilogo</button>
+      </div>
+      <div class="lavpane" id="lav-grid">
+        <div class="gridwrap" id="gridWrap"><table class="board" id="board"></table></div>
+      </div>
+      <div class="lavpane scroll" id="lav-day" hidden>
+        <div class="daychips" id="dayChips"></div>
+        <div id="dayBody"></div>
+      </div>
+      <div class="lavpane scroll" id="lav-sum" hidden>
+        <div class="kpis" id="kpis"></div>
+        <h3 class="sect">Carico per tecnico</h3>
+        <div class="card pad" id="loadpanel"></div>
+      </div>
+    </section>
+
+    <!-- IMPEGNI -->
+    <section class="view scroll" id="view-impegni" hidden>
+      <div class="imptool">
+        <button class="ibtn navb" id="impPrev" aria-label="4 settimane indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="btn small" id="impToday">Oggi</button>
+        <button class="ibtn navb" id="impNext" aria-label="4 settimane avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="spacer"></span>
+        <button class="btn small toggle" id="impPaint" title="Trascina il dito su una riga per ripetere il valore">✎ Trascina</button>
+        <button class="ibtn" id="impOpts" aria-label="Opzioni griglia"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      </div>
+      <div class="imprange" id="impRange"></div>
+      <div class="implegend" id="impLegend">
+        <span class="k"><span class="sw" style="background:#dce9f7;border:1px solid #c5d6ea"></span>G giorno</span>
+        <span class="k"><span class="sw" style="background:#0c447c"></span>N notte</span>
+        <span class="k"><span class="sw" style="background:linear-gradient(135deg,#dce9f7 50%,#0c447c 50%)"></span>G+N</span>
+        <span class="k"><span class="sw" style="background-color:#0c447c;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 3px,transparent 3px 6px)"></span>previsto</span>
+        <span class="hintline" id="impHint">Tocca: vuoto → G → N → G+N · tieni premuto: svuota</span>
+      </div>
+      <div class="ganttwrap" id="ganttWrap"><table class="gantt" id="ganttTable"></table></div>
+      <div class="secthead"><h3 class="sect">Elenco impegni</h3><span class="sub">tocca per modificare</span></div>
+      <div id="impList" class="list"></div>
+      <div class="fabspace"></div>
+    </section>
+
+    <!-- ORIZZONTE -->
+    <section class="view scroll" id="view-panoramica" hidden>
+      <p class="hint">Carico di ogni tecnico su tutte le settimane · tocca una settimana per aprirla in Lavagna.</p>
+      <div class="hscroll card"><table class="pano" id="panoLoad"></table></div>
+      <div class="secthead"><h3 class="sect">Ore-uomo per finanziamento</h3></div>
+      <div class="hscroll card"><table class="pano" id="panoFin"></table></div>
+    </section>
+
+    <!-- ANAGRAFICA -->
+    <section class="view scroll" id="view-anagrafica" hidden>
+      <div class="seg" id="anaSeg">
+        <button data-m="squadre" class="on">Squadre</button><button data-m="tecnici">Tecnici</button><button data-m="quadri">Quadri</button>
+      </div>
+      <div id="ana-squadre">
+        <p class="hint" id="squadHint"></p>
+        <div id="squadList" class="list"></div>
+        <div class="actrow">
+          <button class="btn" id="addSquadG">+ Squadra giorno</button>
+          <button class="btn" id="addSquadN">+ Squadra notte</button>
+          <button class="btn" id="inheritSquad">⇩ Eredita dalla settimana prec.</button>
+        </div>
+      </div>
+      <div id="ana-tecnici" hidden>
+        <div class="search"><input id="techSearch" type="search" placeholder="Cerca per nome, matricola, competenza…" autocomplete="off"></div>
+        <div id="techList" class="list"></div>
+      </div>
+      <div id="ana-quadri" hidden>
+        <p class="hint">Pianificabili nella Lavagna. Nel poster compaiono solo i giorni di affiancamento a una squadra marcati con 👁.</p>
+        <div id="quadList" class="list"></div>
+      </div>
+      <div class="fabspace"></div>
+    </section>
+
+    <!-- POSTER -->
+    <section class="view scroll" id="view-poster" hidden>
+      <div class="card pad form">
+        <label class="fld"><span>Responsabile (firma)</span><input id="posterResp" autocomplete="off"></label>
+        <label class="fld"><span>Note della settimana</span><textarea id="posterNote" rows="2"></textarea></label>
+        <div class="fldrow">
+          <div class="seg small" id="posterOrient"><button data-o="landscape" class="on">A3 orizzontale</button><button data-o="portrait">A3 verticale</button></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="posterQ"><span class="sl"></span><span class="lb">Mostra il supporto dei quadri (giorni con 👁)</span></label>
+      </div>
+      <div class="actrow center">
+        <button class="btn primary" id="pdfSave">Salva PDF</button>
+        <button class="btn" id="pdfShare">Condividi</button>
+        <button class="btn" id="pdfPrint">Stampa</button>
+      </div>
+      <div class="posterbox" id="posterBox"><div id="poster" class="poster"></div></div>
+      <p class="hint center">Anteprima · il PDF è vettoriale in formato A3</p>
+    </section>
+  </main>
+
+  <div class="brushbar" id="brushbar" hidden></div>
+
+  <button class="fab" id="fab" hidden aria-label="Aggiungi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+
+  <nav class="bottomnav" id="bottomnav">
+    <button data-view="lavagna" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg><span>Lavagna</span></button>
+    <button data-view="impegni"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6.5 13h3M6.5 16h6M13 13h4.5"/></svg><span>Impegni</span></button>
+    <button data-view="panoramica"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v16M13 4v16M18 4v16"/></svg><span>Orizzonte</span></button>
+    <button data-view="anagrafica"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.2"/><path d="M4 20c0-3 2.5-5 5-5s5 2 5 5M15 20c0-2 .8-3.5 2-4"/></svg><span>Anagrafica</span></button>
+    <button data-view="poster"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l4-4 3 3 4-5 4 4"/></svg><span>Poster</span></button>
+  </nav>
+</div>
+
+<!-- schermata di benvenuto (primo avvio) -->
+<div id="welcome" class="welcome" hidden>
+  <div class="wbox">
+    <div class="wlogo"><span class="mark big"></span></div>
+    <h1>Pianificatore risorse</h1>
+    <p>Lavagna settimanale, impegni, squadre e poster del reparto. I dati restano su questo telefono; il backup va nella cartella che scegli tu (la stessa del file usato dallo strumento sul PC).</p>
+    <button class="btn primary block" id="wFolder">📁 Collega la cartella del backup</button>
+    <button class="btn block" id="wFile">📄 Apri il file di backup (.json)</button>
+    <div class="wsep">oppure</div>
+    <button class="btn block ghost" id="wSample">Prova con i dati d'esempio</button>
+    <button class="btn block ghost" id="wEmpty">Inizia da zero</button>
+  </div>
+</div>
+
+<div id="sheetBack" class="sheetback" hidden></div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead"><h2 id="sheetTitle"></h2><button class="ibtn" id="sheetClose" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sbody" id="sheetBody"></div>
+</div>
+
+<div id="dlgBack" class="dlgback" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true">
+    <div class="dlgmsg" id="dlgMsg"></div>
+    <input id="dlgInput" hidden>
+    <div class="dlgbtns" id="dlgBtns"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="lib/xlsx.bundle.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="native.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
